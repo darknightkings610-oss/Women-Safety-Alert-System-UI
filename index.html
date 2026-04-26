@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShieldHer — Women Safety Alert System</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Playfair+Display:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+html, body { height: 100%; margin: 0; }
+* { box-sizing: border-box; }
+
+.app-root {
+  height: 100%; width: 100%; overflow-y: auto; overflow-x: hidden;
+  font-family: 'DM Sans', sans-serif;
+  scroll-behavior: smooth;
+}
+
+/* Animated gradient orbs */
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5;
+  animation: orbFloat 8s ease-in-out infinite alternate;
+}
+.orb-1 { width: 400px; height: 400px; background: #e84393; top: -100px; left: -100px; }
+.orb-2 { width: 300px; height: 300px; background: #fd79a8; bottom: -80px; right: -80px; animation-delay: -3s; }
+.orb-3 { width: 200px; height: 200px; background: #a29bfe; top: 40%; left: 60%; animation-delay: -5s; }
+
+@keyframes orbFloat {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(30px, -20px) scale(1.15); }
+}
+
+/* SOS pulse */
+.sos-ring {
+  position: absolute; border-radius: 50%; border: 2px solid rgba(232,67,147,0.4);
+  animation: sosPulse 2s ease-out infinite;
+}
+.sos-ring:nth-child(2) { animation-delay: 0.5s; }
+.sos-ring:nth-child(3) { animation-delay: 1s; }
+
+@keyframes sosPulse {
+  0% { width: 80px; height: 80px; opacity: 1; }
+  100% { width: 220px; height: 220px; opacity: 0; }
+}
+
+/* Card hover lift */
+.feature-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 20px 40px rgba(232,67,147,0.15);
+}
+
+/* Staggered entrance */
+.fade-up {
+  opacity: 0; transform: translateY(30px);
+  animation: fadeUp 0.7s ease forwards;
+}
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+.delay-6 { animation-delay: 0.6s; }
+.delay-7 { animation-delay: 0.7s; }
+
+/* SOS button glow */
+.sos-btn {
+  background: linear-gradient(135deg, #e84393, #d63031);
+  box-shadow: 0 0 30px rgba(232,67,147,0.5), 0 0 60px rgba(232,67,147,0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sos-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 40px rgba(232,67,147,0.7), 0 0 80px rgba(232,67,147,0.3);
+}
+.sos-btn:active { transform: scale(0.97); }
+
+/* Nav glass */
+.nav-glass {
+  background: rgba(15, 10, 20, 0.7);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(232,67,147,0.15);
+}
+
+/* Section divider */
+.section-glow {
+  background: linear-gradient(90deg, transparent, rgba(232,67,147,0.3), transparent);
+  height: 1px;
+}
+
+/* Status indicator */
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #00b894;
+  animation: statusBlink 2s ease infinite;
+}
+@keyframes statusBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Toast */
+.toast-container {
+  position: fixed; top: 20px; right: 20px; z-index: 1000;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  padding: 14px 20px; border-radius: 12px; color: #fff;
+  font-size: 14px; font-weight: 500;
+  animation: toastIn 0.4s ease forwards;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast-success { background: linear-gradient(135deg, #00b894, #00a381); }
+.toast-alert { background: linear-gradient(135deg, #e84393, #d63031); }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translateX(40px); }
+}
+
+/* Contacts cards */
+.contact-chip {
+  background: rgba(232,67,147,0.08);
+  border: 1px solid rgba(232,67,147,0.15);
+  transition: background 0.2s;
+}
+.contact-chip:hover { background: rgba(232,67,147,0.15); }
+
+/* Tracking map placeholder */
+.map-area {
+  background: linear-gradient(135deg, #1a1025 0%, #0f0a14 100%);
+  border: 1px solid rgba(232,67,147,0.12);
+  position: relative; overflow: hidden;
+}
+.map-grid-line {
+  position: absolute; background: rgba(232,67,147,0.04);
+}
+.map-pin {
+  width: 16px; height: 16px; background: #e84393; border-radius: 50%;
+  box-shadow: 0 0 20px rgba(232,67,147,0.6);
+  animation: pinPulse 1.5s ease infinite;
+}
+@keyframes pinPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.3); }
+}
+</style>
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        midnight: '#0f0a14',
+        surface: '#1a1025',
+        rose: '#e84393',
+        blush: '#fd79a8',
+        lavender: '#a29bfe',
+        mint: '#00b894',
+        pearl: '#f8f0f4',
+      }
+    }
+  }
+}
+</script>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-root bg-midnight text-pearl" id="app-root"><!-- Toast Container -->
+   <div class="toast-container" id="toast-container"></div><!-- Navigation -->
+   <nav class="nav-glass fixed top-0 left-0 w-full z-50 fade-up">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+     <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-rose to-blush flex items-center justify-center"><i data-lucide="shield" style="width:18px;height:18px;color:#fff;"></i>
+      </div><span class="text-lg font-bold tracking-tight" id="nav-brand" style="font-family:'Playfair Display',serif;">ShieldHer</span>
+     </div>
+     <div class="hidden md:flex items-center gap-8 text-sm font-medium"><a href="#features" class="opacity-70 hover:opacity-100 transition-opacity">Features</a> <a href="#contacts" class="opacity-70 hover:opacity-100 transition-opacity">Contacts</a> <a href="#tracking" class="opacity-70 hover:opacity-100 transition-opacity">Tracking</a>
+      <div class="flex items-center gap-2">
+       <div class="status-dot"></div><span class="text-xs opacity-60">System Active</span>
+      </div>
+     </div><button class="md:hidden" id="mobile-menu-btn" aria-label="Toggle menu"> <i data-lucide="menu" style="width:22px;height:22px;"></i> </button>
+    </div><!-- Mobile menu -->
+    <div class="md:hidden hidden px-6 pb-4 flex-col gap-3 text-sm" id="mobile-menu"><a href="#features" class="block py-2 opacity-70 hover:opacity-100">Features</a> <a href="#contacts" class="block py-2 opacity-70 hover:opacity-100">Contacts</a> <a href="#tracking" class="block py-2 opacity-70 hover:opacity-100">Tracking</a>
+    </div>
+   </nav><!-- Hero Section -->
+   <section class="relative min-h-[90%] flex items-center justify-center px-6 pt-24 pb-16 overflow-hidden">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="relative z-10 text-center max-w-2xl mx-auto">
+     <div class="fade-up delay-1 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-rose/10 border border-rose/20 text-xs font-medium text-blush mb-6">
+      <div class="status-dot"></div> Protection Active — 24/7
+     </div>
+     <h1 id="hero-title" class="fade-up delay-2 text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight mb-5" style="font-family:'Playfair Display',serif;">Your Safety,<br><span class="bg-gradient-to-r from-rose to-blush bg-clip-text text-transparent">One Tap Away</span></h1>
+     <p id="hero-subtitle" class="fade-up delay-3 text-base sm:text-lg opacity-60 leading-relaxed max-w-lg mx-auto mb-10">Instant SOS alerts, real-time location sharing, and emergency contacts — designed to keep you protected at all times.</p><!-- SOS Button -->
+     <div class="fade-up delay-4 flex flex-col items-center gap-4">
+      <div class="relative flex items-center justify-center" style="width:160px;height:160px;">
+       <div class="sos-ring" style="top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+       <div class="sos-ring" style="top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+       <div class="sos-ring" style="top:50%;left:50%;transform:translate(-50%,-50%);"></div><button id="sos-btn" class="sos-btn relative z-10 w-24 h-24 rounded-full flex items-center justify-center text-white font-bold text-lg tracking-wide" aria-label="Send SOS Alert"> SOS </button>
+      </div><span class="text-xs opacity-40">Tap to send emergency alert</span>
+     </div><!-- Quick stats -->
+     <div class="fade-up delay-5 flex items-center justify-center gap-8 mt-12 text-center">
+      <div>
+       <div class="text-2xl font-bold text-rose" id="stat-contacts">
+        3
+       </div>
+       <div class="text-xs opacity-40 mt-1">
+        Emergency Contacts
+       </div>
+      </div>
+      <div class="w-px h-8 bg-rose/15"></div>
+      <div>
+       <div class="text-2xl font-bold text-mint">
+        Active
+       </div>
+       <div class="text-xs opacity-40 mt-1">
+        Location Sharing
+       </div>
+      </div>
+      <div class="w-px h-8 bg-rose/15"></div>
+      <div>
+       <div class="text-2xl font-bold text-lavender" id="emergency-num">
+        112
+       </div>
+       <div class="text-xs opacity-40 mt-1">
+        Emergency Line
+       </div>
+      </div>
+     </div>
+    </div>
+   </section>
+   <div class="section-glow max-w-4xl mx-auto"></div><!-- Features Section -->
+   <section id="features" class="px-6 py-20 max-w-6xl mx-auto">
+    <div class="text-center mb-14 fade-up"><span class="text-xs font-semibold tracking-widest uppercase text-rose/70">Features</span>
+     <h2 class="text-3xl sm:text-4xl font-bold mt-3" style="font-family:'Playfair Display',serif;">Built For Your Protection</h2>
+    </div>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+     <div class="feature-card fade-up delay-1 rounded-2xl bg-surface border border-rose/8 p-7">
+      <div class="w-11 h-11 rounded-xl bg-rose/10 flex items-center justify-center mb-4"><i data-lucide="zap" style="width:20px;height:20px;color:#e84393;"></i>
+      </div>
+      <h3 class="font-bold text-lg mb-2">Instant SOS</h3>
+      <p class="text-sm opacity-50 leading-relaxed">One-tap emergency alert sends your location to all saved contacts and emergency services instantly.</p>
+     </div>
+     <div class="feature-card fade-up delay-2 rounded-2xl bg-surface border border-rose/8 p-7">
+      <div class="w-11 h-11 rounded-xl bg-lavender/10 flex items-center justify-center mb-4"><i data-lucide="map-pin" style="width:20px;height:20px;color:#a29bfe;"></i>
+      </div>
+      <h3 class="font-bold text-lg mb-2">Live Tracking</h3>
+      <p class="text-sm opacity-50 leading-relaxed">Share your real-time location with trusted contacts during commutes, late nights, or travel.</p>
+     </div>
+     <div class="feature-card fade-up delay-3 rounded-2xl bg-surface border border-rose/8 p-7">
+      <div class="w-11 h-11 rounded-xl bg-mint/10 flex items-center justify-center mb-4"><i data-lucide="phone-call" style="width:20px;height:20px;color:#00b894;"></i>
+      </div>
+      <h3 class="font-bold text-lg mb-2">Quick Dial</h3>
+      <p class="text-sm opacity-50 leading-relaxed">Speed-dial emergency contacts or helpline numbers with a single swipe gesture.</p>
+     </div>
+     <div class="feature-card fade-up delay-4 rounded-2xl bg-surface border border-rose/8 p-7">
+      <div class="w-11 h-11 rounded-xl bg-blush/10 flex items-center justify-center mb-4"><i data-lucide="mic" style="width:20px;height:20px;color:#fd79a8;"></i>
+      </div>
+      <h3 class="font-bold text-lg mb-2">Voice Trigger</h3>
+      <p class="text-sm opacity-50 leading-relaxed">Activate alerts hands-free with a custom voice command when you can't reach your phone.</p>
+     </div>
+     <div class="feature-card fade-up delay-5 rounded-2xl bg-surface border border-rose/8 p-7">
+      <div class="w-11 h-11 rounded-xl bg-rose/10 flex items-center justify-center mb-4"><i data-lucide="bell-ring" style="width:20px;height:20px;color:#e84393;"></i>
+      </div>
+      <h3 class="font-bold text-lg mb-2">Fake Call</h3>
+      <p class="text-sm opacity-50 leading-relaxed">Trigger a realistic incoming call to escape uncomfortable or dangerous situations discreetly.</p>
+     </div>
+     <div class="feature-card fade-up delay-6 rounded-2xl bg-surface border border-rose/8 p-7">
+      <div class="w-11 h-11 rounded-xl bg-lavender/10 flex items-center justify-center mb-4"><i data-lucide="shield-check" style="width:20px;height:20px;color:#a29bfe;"></i>
+      </div>
+      <h3 class="font-bold text-lg mb-2">Safe Zones</h3>
+      <p class="text-sm opacity-50 leading-relaxed">Get automatic alerts when you leave or enter pre-defined safe zones like home, office, or campus.</p>
+     </div>
+    </div>
+   </section>
+   <div class="section-glow max-w-4xl mx-auto"></div><!-- Emergency Contacts Section -->
+   <section id="contacts" class="px-6 py-20 max-w-4xl mx-auto">
+    <div class="text-center mb-12 fade-up"><span class="text-xs font-semibold tracking-widest uppercase text-rose/70">Emergency Contacts</span>
+     <h2 class="text-3xl sm:text-4xl font-bold mt-3" style="font-family:'Playfair Display',serif;">Trusted Circle</h2>
+    </div>
+    <div class="space-y-3" id="contacts-list">
+     <div class="contact-chip fade-up delay-1 rounded-xl px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-rose to-blush flex items-center justify-center text-white font-bold text-sm">
+        M
+       </div>
+       <div>
+        <div class="font-semibold text-sm">
+         Mom
+        </div>
+        <div class="text-xs opacity-40">
+         +91 98765 43210
+        </div>
+       </div>
+      </div>
+      <div class="flex items-center gap-2"><button class="w-9 h-9 rounded-lg bg-mint/10 flex items-center justify-center call-btn hover:bg-mint/20 transition-colors" data-name="Mom" aria-label="Call Mom"> <i data-lucide="phone" style="width:15px;height:15px;color:#00b894;"></i> </button> <button class="w-9 h-9 rounded-lg bg-rose/10 flex items-center justify-center alert-btn hover:bg-rose/20 transition-colors" data-name="Mom" aria-label="Alert Mom"> <i data-lucide="send" style="width:15px;height:15px;color:#e84393;"></i> </button>
+      </div>
+     </div>
+     <div class="contact-chip fade-up delay-2 rounded-xl px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-lavender to-blush flex items-center justify-center text-white font-bold text-sm">
+        D
+       </div>
+       <div>
+        <div class="font-semibold text-sm">
+         Dad
+        </div>
+        <div class="text-xs opacity-40">
+         +91 98765 12345
+        </div>
+       </div>
+      </div>
+      <div class="flex items-center gap-2"><button class="w-9 h-9 rounded-lg bg-mint/10 flex items-center justify-center call-btn hover:bg-mint/20 transition-colors" data-name="Dad" aria-label="Call Dad"> <i data-lucide="phone" style="width:15px;height:15px;color:#00b894;"></i> </button> <button class="w-9 h-9 rounded-lg bg-rose/10 flex items-center justify-center alert-btn hover:bg-rose/20 transition-colors" data-name="Dad" aria-label="Alert Dad"> <i data-lucide="send" style="width:15px;height:15px;color:#e84393;"></i> </button>
+      </div>
+     </div>
+     <div class="contact-chip fade-up delay-3 rounded-xl px-5 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+       <div class="w-10 h-10 rounded-full bg-gradient-to-br from-mint to-lavender flex items-center justify-center text-white font-bold text-sm">
+        S
+       </div>
+       <div>
+        <div class="font-semibold text-sm">
+         Sister
+        </div>
+        <div class="text-xs opacity-40">
+         +91 91234 56789
+        </div>
+       </div>
+      </div>
+      <div class="flex items-center gap-2"><button class="w-9 h-9 rounded-lg bg-mint/10 flex items-center justify-center call-btn hover:bg-mint/20 transition-colors" data-name="Sister" aria-label="Call Sister"> <i data-lucide="phone" style="width:15px;height:15px;color:#00b894;"></i> </button> <button class="w-9 h-9 rounded-lg bg-rose/10 flex items-center justify-center alert-btn hover:bg-rose/20 transition-colors" data-name="Sister" aria-label="Alert Sister"> <i data-lucide="send" style="width:15px;height:15px;color:#e84393;"></i> </button>
+      </div>
+     </div>
+    </div><!-- Add contact button --> <button id="add-contact-btn" class="mt-5 w-full py-3 rounded-xl border border-dashed border-rose/20 text-sm font-medium text-rose/60 hover:bg-rose/5 transition-colors flex items-center justify-center gap-2"> <i data-lucide="plus" style="width:16px;height:16px;"></i> Add Emergency Contact </button> <!-- Add Contact Form (hidden by default) -->
+    <div id="add-contact-form" class="hidden mt-4 rounded-xl bg-surface border border-rose/10 p-6">
+     <h3 class="font-bold mb-4 text-sm">Add New Contact</h3>
+     <form id="contact-form" class="space-y-3">
+      <div><label for="contact-name" class="text-xs opacity-50 mb-1 block">Name</label> <input id="contact-name" type="text" required class="w-full bg-midnight/60 border border-rose/10 rounded-lg px-4 py-2.5 text-sm text-pearl placeholder-pearl/30 focus:outline-none focus:border-rose/40" placeholder="Enter name">
+      </div>
+      <div><label for="contact-phone" class="text-xs opacity-50 mb-1 block">Phone Number</label> <input id="contact-phone" type="tel" required class="w-full bg-midnight/60 border border-rose/10 rounded-lg px-4 py-2.5 text-sm text-pearl placeholder-pearl/30 focus:outline-none focus:border-rose/40" placeholder="+91 XXXXX XXXXX">
+      </div>
+      <div class="flex gap-3 pt-1"><button type="submit" class="flex-1 py-2.5 rounded-lg bg-gradient-to-r from-rose to-blush text-white text-sm font-semibold hover:opacity-90 transition-opacity">Save Contact</button> <button type="button" id="cancel-contact" class="px-5 py-2.5 rounded-lg border border-rose/15 text-sm opacity-60 hover:opacity-100 transition-opacity">Cancel</button>
+      </div>
+     </form>
+    </div>
+   </section>
+   <div class="section-glow max-w-4xl mx-auto"></div><!-- Live Tracking Section -->
+   <section id="tracking" class="px-6 py-20 max-w-4xl mx-auto">
+    <div class="text-center mb-12 fade-up"><span class="text-xs font-semibold tracking-widest uppercase text-rose/70">Live Tracking</span>
+     <h2 class="text-3xl sm:text-4xl font-bold mt-3" style="font-family:'Playfair Display',serif;">Real-Time Location</h2>
+    </div>
+    <div class="map-area fade-up delay-1 rounded-2xl h-72 sm:h-80 flex items-center justify-center relative"><!-- Decorative grid -->
+     <div class="map-grid-line" style="width:100%;height:1px;top:25%;"></div>
+     <div class="map-grid-line" style="width:100%;height:1px;top:50%;"></div>
+     <div class="map-grid-line" style="width:100%;height:1px;top:75%;"></div>
+     <div class="map-grid-line" style="width:1px;height:100%;left:25%;"></div>
+     <div class="map-grid-line" style="width:1px;height:100%;left:50%;"></div>
+     <div class="map-grid-line" style="width:1px;height:100%;left:75%;"></div><!-- Decorative paths -->
+     <svg class="absolute inset-0 w-full h-full" style="opacity:0.08;"><line x1="10%" y1="30%" x2="45%" y2="55%" stroke="#e84393" stroke-width="2" /> <line x1="45%" y1="55%" x2="80%" y2="40%" stroke="#e84393" stroke-width="2" /> <line x1="30%" y1="70%" x2="60%" y2="20%" stroke="#a29bfe" stroke-width="1.5" />
+     </svg><!-- Pin -->
+     <div class="absolute flex flex-col items-center" style="top:42%;left:48%;">
+      <div class="map-pin"></div>
+      <div class="mt-2 px-3 py-1 rounded-md bg-surface/90 border border-rose/15 text-xs font-medium">
+       You are here
+      </div>
+     </div><!-- Location info -->
+     <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between">
+      <div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface/80 border border-rose/10 text-xs">
+       <div class="status-dot"></div><span>Sharing with <strong>3 contacts</strong></span>
+      </div><button id="toggle-sharing" class="px-4 py-2 rounded-lg bg-rose/15 text-rose text-xs font-semibold hover:bg-rose/25 transition-colors"> Stop Sharing </button>
+     </div>
+    </div><!-- Safety tips -->
+    <div class="mt-8 grid sm:grid-cols-2 gap-4">
+     <div class="fade-up delay-2 rounded-xl bg-surface border border-rose/8 p-5 flex gap-4">
+      <div class="w-9 h-9 rounded-lg bg-mint/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="info" style="width:16px;height:16px;color:#00b894;"></i>
+      </div>
+      <div>
+       <h4 class="font-semibold text-sm mb-1">Stay Aware</h4>
+       <p class="text-xs opacity-40 leading-relaxed">Keep location sharing on during late commutes and unfamiliar routes.</p>
+      </div>
+     </div>
+     <div class="fade-up delay-3 rounded-xl bg-surface border border-rose/8 p-5 flex gap-4">
+      <div class="w-9 h-9 rounded-lg bg-lavender/10 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="lock" style="width:16px;height:16px;color:#a29bfe;"></i>
+      </div>
+      <div>
+       <h4 class="font-semibold text-sm mb-1">Privacy First</h4>
+       <p class="text-xs opacity-40 leading-relaxed">Your data is encrypted. Only trusted contacts see your location.</p>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="px-6 py-10 border-t border-rose/8">
+    <div class="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs opacity-40">
+     <div class="flex items-center gap-2">
+      <div class="w-6 h-6 rounded-md bg-gradient-to-br from-rose to-blush flex items-center justify-center"><i data-lucide="shield" style="width:12px;height:12px;color:#fff;"></i>
+      </div><span class="font-semibold" style="font-family:'Playfair Display',serif;">ShieldHer</span>
+     </div>
+     <div id="footer-text">
+      Empowering women's safety through technology.
+     </div>
+     <div>
+      Emergency: <strong id="footer-emergency">112</strong>
+     </div>
+    </div>
+   </footer>
+  </div>
+  <script>
+// Default config
+const defaultConfig = {
+  hero_title: 'Your Safety, One Tap Away',
+  hero_subtitle: 'Instant SOS alerts, real-time location sharing, and emergency contacts — designed to keep you protected at all times.',
+  emergency_number: '112',
+  background_color: '#0f0a14',
+  surface_color: '#1a1025',
+  text_color: '#f8f0f4',
+  primary_action_color: '#e84393',
+  secondary_action_color: '#a29bfe',
+  font_family: 'Playfair Display',
+  font_size: 16
+};
+
+// Toast system
+function showToast(message, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.innerHTML = `<i data-lucide="${type === 'alert' ? 'alert-triangle' : 'check-circle'}" style="width:16px;height:16px;"></i>${message}`;
+  container.appendChild(toast);
+  lucide.createIcons();
+  setTimeout(() => { toast.style.animation = 'toastOut 0.3s ease forwards'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// SOS button
+let sosActive = false;
+document.getElementById('sos-btn').addEventListener('click', function() {
+  if (!sosActive) {
+    sosActive = true;
+    this.textContent = '...';
+    this.style.background = 'linear-gradient(135deg, #d63031, #b71540)';
+    setTimeout(() => {
+      showToast('SOS Alert sent to all contacts!', 'alert');
+      this.innerHTML = '✓';
+      setTimeout(() => {
+        sosActive = false;
+        this.textContent = 'SOS';
+        this.style.background = 'linear-gradient(135deg, #e84393, #d63031)';
+      }, 2000);
+    }, 1500);
+  }
+});
+
+// Mobile menu
+document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+  document.getElementById('mobile-menu').classList.toggle('hidden');
+  document.getElementById('mobile-menu').classList.toggle('flex');
+});
+
+// Contact form
+document.getElementById('add-contact-btn').addEventListener('click', () => {
+  document.getElementById('add-contact-form').classList.remove('hidden');
+  document.getElementById('add-contact-btn').classList.add('hidden');
+});
+document.getElementById('cancel-contact').addEventListener('click', () => {
+  document.getElementById('add-contact-form').classList.add('hidden');
+  document.getElementById('add-contact-btn').classList.remove('hidden');
+});
+document.getElementById('contact-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('contact-name').value.trim();
+  const phone = document.getElementById('contact-phone').value.trim();
+  if (!name || !phone) return;
+
+  const initial = name.charAt(0).toUpperCase();
+  const colors = ['from-rose to-blush','from-lavender to-blush','from-mint to-lavender','from-blush to-rose'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+
+  const chip = document.createElement('div');
+  chip.className = 'contact-chip rounded-xl px-5 py-4 flex items-center justify-between fade-up';
+  chip.innerHTML = `
+    <div class="flex items-center gap-4">
+      <div class="w-10 h-10 rounded-full bg-gradient-to-br ${color} flex items-center justify-center text-white font-bold text-sm">${initial}</div>
+      <div><div class="font-semibold text-sm">${name}</div><div class="text-xs opacity-40">${phone}</div></div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button class="w-9 h-9 rounded-lg bg-mint/10 flex items-center justify-center call-btn hover:bg-mint/20 transition-colors" data-name="${name}" aria-label="Call ${name}"><i data-lucide="phone" style="width:15px;height:15px;color:#00b894;"></i></button>
+      <button class="w-9 h-9 rounded-lg bg-rose/10 flex items-center justify-center alert-btn hover:bg-rose/20 transition-colors" data-name="${name}" aria-label="Alert ${name}"><i data-lucide="send" style="width:15px;height:15px;color:#e84393;"></i></button>
+    </div>`;
+  document.getElementById('contacts-list').appendChild(chip);
+  lucide.createIcons();
+  bindContactButtons();
+
+  const count = document.getElementById('contacts-list').children.length;
+  document.getElementById('stat-contacts').textContent = count;
+
+  showToast(`${name} added as emergency contact`);
+  this.reset();
+  document.getElementById('add-contact-form').classList.add('hidden');
+  document.getElementById('add-contact-btn').classList.remove('hidden');
+});
+
+// Contact action buttons
+function bindContactButtons() {
+  document.querySelectorAll('.call-btn').forEach(btn => {
+    btn.onclick = () => showToast(`Calling ${btn.dataset.name}...`, 'success');
+  });
+  document.querySelectorAll('.alert-btn').forEach(btn => {
+    btn.onclick = () => showToast(`Alert sent to ${btn.dataset.name}!`, 'alert');
+  });
+}
+bindContactButtons();
+
+// Toggle sharing
+let sharing = true;
+document.getElementById('toggle-sharing').addEventListener('click', function() {
+  sharing = !sharing;
+  this.textContent = sharing ? 'Stop Sharing' : 'Start Sharing';
+  this.className = sharing
+    ? 'px-4 py-2 rounded-lg bg-rose/15 text-rose text-xs font-semibold hover:bg-rose/25 transition-colors'
+    : 'px-4 py-2 rounded-lg bg-mint/15 text-mint text-xs font-semibold hover:bg-mint/25 transition-colors';
+  showToast(sharing ? 'Location sharing resumed' : 'Location sharing paused');
+});
+
+// Element SDK
+function applyConfig(config) {
+  const c = { ...defaultConfig, ...config };
+  const root = document.getElementById('app-root');
+  root.style.backgroundColor = c.background_color;
+  root.style.color = c.text_color;
+
+  document.getElementById('hero-title').innerHTML = c.hero_title.includes(',')
+    ? c.hero_title.split(',')[0] + ',<br><span class="bg-gradient-to-r from-rose to-blush bg-clip-text text-transparent">' + c.hero_title.split(',').slice(1).join(',') + '</span>'
+    : c.hero_title;
+  document.getElementById('hero-subtitle').textContent = c.hero_subtitle;
+  document.getElementById('emergency-num').textContent = c.emergency_number;
+  document.getElementById('footer-emergency').textContent = c.emergency_number;
+
+  const headingFont = `${c.font_family}, Playfair Display, serif`;
+  document.querySelectorAll('[style*="font-family"]').forEach(el => {
+    if (el.style.fontFamily.includes('Playfair')) el.style.fontFamily = headingFont;
+  });
+
+  const bs = c.font_size || 16;
+  document.getElementById('hero-title').style.fontSize = '';
+  document.getElementById('hero-subtitle').style.fontSize = `${bs * 1.1}px`;
+
+  // Surface color
+  document.querySelectorAll('.feature-card, .map-area, #add-contact-form').forEach(el => {
+    el.style.backgroundColor = c.surface_color;
+  });
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => applyConfig(config),
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+        { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+        { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+        { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+        { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } },
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => config.font_family || defaultConfig.font_family,
+        set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+      },
+      fontSizeable: {
+        get: () => config.font_size || defaultConfig.font_size,
+        set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+      }
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ['hero_title', config.hero_title || defaultConfig.hero_title],
+      ['hero_subtitle', config.hero_subtitle || defaultConfig.hero_subtitle],
+      ['emergency_number', config.emergency_number || defaultConfig.emergency_number],
+    ])
+  });
+}
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9f1db46b55b171b6',t:'MTc3NzEyMzg1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
